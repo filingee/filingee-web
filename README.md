@@ -4,7 +4,9 @@ filingee の静的ランディングサイトです。Next.js の静的書き出
 
 ## 公開 URL
 
-公開ドメイン確定までは `https://filingee.github.io/filingee-web` を既定値とします。
+<https://www.filingee.services.gekal.cn>
+
+独自ドメインのルートで配信するため、`basePath` は使用しません。
 
 ## 前提条件
 
