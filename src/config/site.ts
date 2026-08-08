@@ -2,7 +2,7 @@
 export const SITE = {
   name: 'filingee',
   description: 'レシートを、撮ったら終わりに。',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://filingee.github.io/filingee-web',
+  url: 'https://www.filingee.services.gekal.cn',
   locale: 'ja_JP',
   author: 'filingee',
 } as const;
