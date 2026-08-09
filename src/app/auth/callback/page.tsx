@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE } from '@/config/site';
+import { CallbackCode } from './callback-code';
 
 // ログイン後の戻り先（filingee-docs の ADR 0025）。
 //
@@ -11,9 +12,11 @@ import { SITE } from '@/config/site';
 //   - PC のブラウザで開いた
 //   - リンクの検証が済んでいない（インストール直後など）
 //
-// つまりこのページは**行き止まりの説明**であって、認証の処理はしない。
-// 認可コードをここで扱わないのは、コードを JavaScript に渡した時点で
-// PKCE の意味が薄れるため。コードはアプリだけが受け取る。
+// このページは認証の**処理はしない**。トークンへの交換はアプリだけが行う。
+// ここでできるのは、アプリに渡すための URL を利用者に手渡すことだけ。
+//
+// URL を見せても PKCE の守りは弱くならない。コードを引き換えるには
+// アプリだけが持つ verifier が要る。むしろ**戻れないほうが実害が大きい**。
 
 export const metadata: Metadata = {
   title: 'ログインの完了',
@@ -32,10 +35,12 @@ export default function AuthCallbackPage() {
         ログインの手続きはここまでです。filingee アプリに切り替えると、続きが表示されます。
       </p>
 
+      <CallbackCode />
+
       <section className="rounded border border-current/15 p-5">
-        <h2 className="mb-2 font-bold">アプリに戻らないとき</h2>
+        <h2 className="mb-2 font-bold">スマートフォン以外で開いたとき</h2>
         <p className="text-sm leading-relaxed">
-          この画面がスマートフォン以外で開いている場合、アプリは受け取れません。 filingee
+          アプリは受け取れません。filingee
           をインストールした端末で、もう一度ログインからやり直してください。
         </p>
       </section>
