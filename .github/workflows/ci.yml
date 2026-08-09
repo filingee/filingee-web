@@ -50,11 +50,19 @@ jobs:
       - name: .nojekyll を置く
         run: touch out/.nojekyll
 
+      # `.well-known/` が配信されないと、Android の App Link 検証が通らず
+      # ログイン後にアプリへ戻れない（filingee-docs の ADR 0025）。
+      - name: .well-known が書き出されているか確認
+        run: test -f out/.well-known/assetlinks.json
+
       - name: 書き出し結果をアップロード
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v4
         with:
           path: out
+          # **既定ではドット始まりが除外される。** `.well-known/` も `.nojekyll` も
+          # 落ちて 404 になる（実際に落ちていた）。ここを外すと静かに壊れる。
+          include-hidden-files: true
 
   deploy:
     needs: verify
