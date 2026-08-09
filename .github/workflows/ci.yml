@@ -55,14 +55,30 @@ jobs:
       - name: .well-known が書き出されているか確認
         run: test -f out/.well-known/assetlinks.json
 
+      # tar は自分で作る。**upload-pages-artifact はドット始まりを除外する**
+      # （tar に --exclude=".[^/]*" が入る）。`include-hidden-files` は
+      # 新しい版にしか無く、警告だけ出て無視される。実際にそうなっていて、
+      # `.well-known/assetlinks.json` が 404 のまま配信されていた。
+      #
+      # deploy-pages は「github-pages という名前の artifact.tar」を期待するだけなので、
+      # 同じものを除外なしで作れば足りる。
+      - name: Pages 用の tar を作る（隠しファイルを含める）
+        if: github.ref == 'refs/heads/main'
+        run: |
+          tar --dereference --hard-dereference \
+            --exclude=.git --exclude=.github \
+            -cvf "$RUNNER_TEMP/artifact.tar" -C out . > /dev/null
+          echo '--- 隠しファイルが入っているか ---'
+          tar -tf "$RUNNER_TEMP/artifact.tar" | grep -E '^\./\.(well-known|nojekyll)' || {
+            echo '隠しファイルが tar に入っていません' >&2; exit 1; }
+
       - name: 書き出し結果をアップロード
         if: github.ref == 'refs/heads/main'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-artifact@v4
         with:
-          path: out
-          # **既定ではドット始まりが除外される。** `.well-known/` も `.nojekyll` も
-          # 落ちて 404 になる（実際に落ちていた）。ここを外すと静かに壊れる。
-          include-hidden-files: true
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
 
   deploy:
     needs: verify
