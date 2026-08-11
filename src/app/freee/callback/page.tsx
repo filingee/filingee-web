@@ -37,8 +37,8 @@ export default function FreeeCallbackPage() {
       <section className="rounded border border-current/15 p-5">
         <h2 className="mb-2 font-bold">スマートフォン以外で開いたとき</h2>
         <p className="text-sm leading-relaxed">
-          アプリは受け取れません。filingee
-          をインストールした端末で、もう一度 freee 連携からやり直してください。
+          アプリは受け取れません。filingee をインストールした端末で、もう一度 freee
+          連携からやり直してください。
         </p>
       </section>
 
